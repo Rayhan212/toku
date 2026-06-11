@@ -25,16 +25,22 @@ if ($action == 'add') {
     }
 
     // 2. TANGKAP INPUTAN
+    $sku         = htmlspecialchars(strtoupper(trim($_POST['sku'])), ENT_QUOTES, 'UTF-8');
     $nama_barang = htmlspecialchars($_POST['nama_barang'], ENT_QUOTES, 'UTF-8');
     $id_kategori = $_POST['id_kategori'];
     $harga_beli  = $_POST['harga_beli'];
     $harga_jual  = $_POST['harga_jual'];
     $stok        = $_POST['stok'];
 
+    if (empty($sku)) {
+        echo "<script>alert('SKU wajib diisi!'); window.location.href='../views/tambah_barang.php';</script>";
+        exit;
+    }
+
     // 3. PROSES INSERT KE DATABASE
     try {
-        $stmt = $pdo->prepare("INSERT INTO barang (id_toko, id_kategori, nama_barang, harga_beli, harga_jual, stok) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$id_toko, $id_kategori, $nama_barang, $harga_beli, $harga_jual, $stok]);
+        $stmt = $pdo->prepare("INSERT INTO barang (id_toko, id_kategori, sku, nama_barang, harga_beli, harga_jual, stok) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$id_toko, $id_kategori, $sku, $nama_barang, $harga_beli, $harga_jual, $stok]);
 
         echo "<script>alert('Barang berhasil ditambahkan!'); window.location.href='../views/barang.php';</script>";
     } catch (PDOException $e) {
@@ -46,6 +52,7 @@ if ($action == 'add') {
 // ==========================================
 elseif ($action == 'edit') {
     $id_barang   = $_POST['id_barang'];
+    $sku         = htmlspecialchars(strtoupper(trim($_POST['sku'])), ENT_QUOTES, 'UTF-8');
     $nama_barang = htmlspecialchars($_POST['nama_barang'], ENT_QUOTES, 'UTF-8');
     $id_kategori = $_POST['id_kategori'];
     $harga_beli  = $_POST['harga_beli'];
@@ -54,8 +61,8 @@ elseif ($action == 'edit') {
 
     try {
         // Update data barang, pastikan WHERE mencakup id_toko demi keamanan
-        $stmt = $pdo->prepare("UPDATE barang SET id_kategori = ?, nama_barang = ?, harga_beli = ?, harga_jual = ?, stok = ? WHERE id_barang = ? AND id_toko = ?");
-        $stmt->execute([$id_kategori, $nama_barang, $harga_beli, $harga_jual, $stok, $id_barang, $id_toko]);
+        $stmt = $pdo->prepare("UPDATE barang SET id_kategori = ?, sku = ?, nama_barang = ?, harga_beli = ?, harga_jual = ?, stok = ? WHERE id_barang = ? AND id_toko = ?");
+        $stmt->execute([$id_kategori, $sku, $nama_barang, $harga_beli, $harga_jual, $stok, $id_barang, $id_toko]);
 
         echo "<script>alert('Data barang berhasil diupdate!'); window.location.href='../views/barang.php';</script>";
     } catch (PDOException $e) {

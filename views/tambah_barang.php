@@ -17,6 +17,10 @@ $kategori = $stmt->fetchAll();
     <div class="card-body">
         <form action="../actions/barang_proses.php?action=add" method="POST">
             <div class="mb-3">
+                <label>SKU</label>
+                <input type="text" name="sku" class="form-control" required>
+            </div>
+            <div class="mb-3">
                 <label>Nama Barang</label>
                 <input type="text" name="nama_barang" class="form-control" required>
             </div>

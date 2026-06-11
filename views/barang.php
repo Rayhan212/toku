@@ -32,6 +32,7 @@ $limit_tercapai = ($status_akun == 0 && $total_barang >= 50);
         <table class="table table-hover">
             <thead class="table-dark">
                 <tr>
+                    <th>SKU</th>
                     <th>Nama Barang</th>
                     <th>Kategori</th>
                     <th>Harga Jual</th>
@@ -42,6 +43,7 @@ $limit_tercapai = ($status_akun == 0 && $total_barang >= 50);
             <tbody>
                 <?php foreach($barang as $b): ?>
                 <tr>
+                    <td><?= htmlspecialchars($b['sku']) ?></td>
                     <td><?= htmlspecialchars($b['nama_barang']) ?></td>
                     <td><?= htmlspecialchars($b['nama_kategori']) ?></td>
                     <td>Rp <?= number_format($b['harga_jual'], 0, ',', '.') ?></td>

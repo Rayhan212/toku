@@ -8,6 +8,28 @@ if (!isset($_SESSION['id_toko'])) {
     exit;
 }
 
+require_once '../config/database.php';
+$id_toko = $_SESSION['id_toko'];
+
+try {
+    $stmt_status = $pdo->prepare("SELECT status_langganan, premium_expired_at FROM toko WHERE id_toko = ?");
+    $stmt_status->execute([$id_toko]);
+    $user_status = $stmt_status->fetch();
+
+    if ($user_status && $user_status['status_langganan'] == 1 && $user_status['premium_expired_at'] && strtotime($user_status['premium_expired_at']) < time()) {
+        $pdo->beginTransaction();
+        $stmt_expire = $pdo->prepare("UPDATE toko SET status_langganan = 0 WHERE id_toko = ?");
+        $stmt_expire->execute([$id_toko]);
+        $stmt_log = $pdo->prepare("INSERT INTO expired_akun_premium (id_toko, expired_at, reason) VALUES (?, ?, ?)");
+        $stmt_log->execute([$id_toko, $user_status['premium_expired_at'], 'Premium expired']);
+        $pdo->commit();
+
+        $_SESSION['status_langganan'] = 0;
+    }
+} catch (PDOException $e) {
+    // Abaikan kegagalan jika tabel belum tersedia atau terjadi masalah sementara
+}
+
 $status_akun = $_SESSION['status_langganan'] == 1 ? 'Premium' : 'Free';
 ?>
 <!DOCTYPE html>
@@ -44,6 +66,9 @@ $status_akun = $_SESSION['status_langganan'] == 1 ? 'Premium' : 'Free';
             </li>
             <li class="nav-item">
                 <a href="laporan.php" class="nav-link text-white mt-3">Laporan Penjualan</a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.php" class="nav-link text-white mt-3">Profil</a>
             </li>
         </ul>
         <hr>

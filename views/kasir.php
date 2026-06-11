@@ -17,12 +17,12 @@ $barang = $stmt->fetchAll();
             <div class="card-body">
                 <form action="../actions/kasir_proses.php?action=add" method="POST">
                     <div class="mb-3">
-                        <label>Pilih Barang</label>
+                        <label>Pilih Barang (SKU Required)</label>
                         <select name="id_barang" class="form-select" required>
                             <option value="">-- Pilih Barang --</option>
                             <?php foreach ($barang as $b): ?>
                                 <option value="<?= $b['id_barang'] ?>">
-                                    <?= htmlspecialchars($b['nama_barang']) ?> - Rp <?= number_format($b['harga_jual'], 0, ',', '.') ?>
+                                    <?= htmlspecialchars($b['sku']) ?> - <?= htmlspecialchars($b['nama_barang']) ?> - Rp <?= number_format($b['harga_jual'], 0, ',', '.') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -78,7 +78,7 @@ $barang = $stmt->fetchAll();
                 <form action="../actions/kasir_proses.php?action=checkout" method="POST">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>Total Bayar:</h5>
-                        <h3 class="text-primary">Rp 0</h3>
+                        <h3 class="text-primary">Rp <?= number_format($total_belanja, 0, ',', '.') ?></h3>
                     </div>
                     <div class="mb-3">
                         <label>Uang Diterima</label>
