@@ -1,11 +1,40 @@
 <?php
 // config/database.php
 
+if (!function_exists('loadEnv')) {
+    function loadEnv($path) {
+        if (!file_exists($path)) {
+            return;
+        }
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+            if (strpos(trim($line), '#') === 0) {
+                continue;
+            }
+            if (strpos($line, '=') === false) {
+                continue;
+            }
+            list($name, $value) = explode('=', $line, 2);
+            $name = trim($name);
+            $value = trim($value);
+            $value = trim($value, '"\'');
+            if (!array_key_exists($name, $_SERVER) && !array_key_exists($name, $_ENV)) {
+                putenv("{$name}={$value}");
+                $_ENV[$name] = $value;
+                $_SERVER[$name] = $value;
+            }
+        }
+    }
+}
+
+// Load .env
+loadEnv(__DIR__ . '/../.env');
+
 // 1. Deklarasi Informasi Database
-$host     = "localhost"; 
-$dbname   = "toku"; // Ganti sesuai dengan nama database yang lu buat di phpMyAdmin
-$username = "root";       // Username default bawaan XAMPP/Laragon
-$password = "";           // Password default bawaan XAMPP/Laragon biasanya kosong
+$host     = $_ENV['DB_HOST'] ?? "localhost"; 
+$dbname   = $_ENV['DB_NAME'] ?? "sdb_toku"; // Ganti sesuai dengan nama database yang lu buat di phpMyAdmin
+$username = $_ENV['DB_USER'] ?? "root";       // Username default bawaan XAMPP/Laragon
+$password = $_ENV['DB_PASSWORD'] ?? "";           // Password default bawaan XAMPP/Laragon biasanya kosong
 
 try {
     // 2. Membuat Instansi PDO untuk Koneksi
