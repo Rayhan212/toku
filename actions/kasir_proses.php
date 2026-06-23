@@ -102,4 +102,17 @@ elseif ($action == 'checkout') {
         die("Error Transaksi: " . $e->getMessage());
     }
 }
+elseif ($action == 'delete') {
+    $id_barang = $_GET['id_barang'] ?? '';
+    if (isset($_SESSION['keranjang'][$id_barang])) {
+        unset($_SESSION['keranjang'][$id_barang]);
+    }
+    header("Location: ../views/kasir.php");
+    exit;
+}
+elseif ($action == 'clear') {
+    unset($_SESSION['keranjang']);
+    header("Location: ../views/kasir.php");
+    exit;
+}
 ?>
