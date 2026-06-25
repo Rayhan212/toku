@@ -1,5 +1,7 @@
 todo.md
 node_modules
+temp
+build
 .env
 .env.prod
 .env.local
