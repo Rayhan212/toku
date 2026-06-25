@@ -62,6 +62,9 @@ $status_akun = $_SESSION['status_langganan'] == 1 ? 'Premium' : 'Free';
                 <a href="barang.php" class="nav-link text-white">Master Barang</a>
             </li>
             <li class="nav-item">
+                <a href="cetak_label.php" class="nav-link text-white">Cetak Labeling</a>
+            </li>
+            <li class="nav-item">
                 <a href="kasir.php" class="nav-link text-white text-uppercase fw-bold mt-3">🛒 Mode Kasir</a>
             </li>
             <li class="nav-item">
