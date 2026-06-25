@@ -23,18 +23,96 @@ if ($action == 'add') {
     $barang = $stmt->fetch();
 
     if ($barang) {
-        // Cek apakah stok cukup
-        if ($qty > $barang['stok']) {
+        // Ambil Qty yang sudah ada di keranjang untuk barang ini
+        $existing_qty = 0;
+        if (isset($_SESSION['keranjang'][$id_barang])) {
+            $existing_qty = $_SESSION['keranjang'][$id_barang]['qty'];
+        }
+        $new_qty = $existing_qty + $qty;
+
+        // Cek apakah total qty baru melebihi stok
+        if ($new_qty > $barang['stok']) {
+            if (isset($_GET['ajax'])) {
+                echo json_encode(['success' => false, 'message' => 'Gagal: Stok tidak cukup! (Maksimum ' . $barang['stok'] . ')']);
+                exit;
+            }
             echo "<script>alert('Gagal: Stok tidak cukup!'); window.location.href='../views/kasir.php';</script>";
             exit;
         }
 
-        // Masukkan ke Session Keranjang
+        // Masukkan / update ke Session Keranjang
+        $_SESSION['keranjang'][$id_barang] = [
+            'nama'  => $barang['nama_barang'],
+            'harga' => $barang['harga_jual'],
+            'qty'   => $new_qty
+        ];
+    } else {
+        if (isset($_GET['ajax'])) {
+            echo json_encode(['success' => false, 'message' => 'Gagal: Barang tidak ditemukan.']);
+            exit;
+        }
+        echo "<script>alert('Barang tidak ditemukan!'); window.location.href='../views/kasir.php';</script>";
+        exit;
+    }
+
+    if (isset($_GET['ajax'])) {
+        echo json_encode(['success' => true, 'cart' => $_SESSION['keranjang']]);
+        exit;
+    }
+    header("Location: ../views/kasir.php");
+    exit;
+}
+
+// ==========================================
+// 1.5. LOGIKA UPDATE QTY DI KERANJANG
+// ==========================================
+elseif ($action == 'update_qty') {
+    $id_barang = $_POST['id_barang'] ?? '';
+    $qty = (int)($_POST['qty'] ?? 0);
+
+    if ($qty <= 0) {
+        if (isset($_SESSION['keranjang'][$id_barang])) {
+            unset($_SESSION['keranjang'][$id_barang]);
+        }
+        if (isset($_GET['ajax'])) {
+            echo json_encode(['success' => true, 'cart' => $_SESSION['keranjang']]);
+            exit;
+        }
+        header("Location: ../views/kasir.php");
+        exit;
+    }
+
+    $stmt = $pdo->prepare("SELECT nama_barang, harga_jual, stok FROM barang WHERE id_barang = ? AND id_toko = ?");
+    $stmt->execute([$id_barang, $id_toko]);
+    $barang = $stmt->fetch();
+
+    if ($barang) {
+        if ($qty > $barang['stok']) {
+            if (isset($_GET['ajax'])) {
+                echo json_encode(['success' => false, 'message' => 'Gagal: Stok tidak cukup! (Maksimum ' . $barang['stok'] . ')']);
+                exit;
+            }
+            echo "<script>alert('Gagal: Stok tidak cukup!'); window.location.href='../views/kasir.php';</script>";
+            exit;
+        }
+
         $_SESSION['keranjang'][$id_barang] = [
             'nama'  => $barang['nama_barang'],
             'harga' => $barang['harga_jual'],
             'qty'   => $qty
         ];
+    } else {
+        if (isset($_GET['ajax'])) {
+            echo json_encode(['success' => false, 'message' => 'Gagal: Barang tidak ditemukan.']);
+            exit;
+        }
+        echo "<script>alert('Barang tidak ditemukan!'); window.location.href='../views/kasir.php';</script>";
+        exit;
+    }
+
+    if (isset($_GET['ajax'])) {
+        echo json_encode(['success' => true, 'cart' => $_SESSION['keranjang']]);
+        exit;
     }
     header("Location: ../views/kasir.php");
     exit;
@@ -107,11 +185,19 @@ elseif ($action == 'delete') {
     if (isset($_SESSION['keranjang'][$id_barang])) {
         unset($_SESSION['keranjang'][$id_barang]);
     }
+    if (isset($_GET['ajax'])) {
+        echo json_encode(['success' => true, 'cart' => $_SESSION['keranjang']]);
+        exit;
+    }
     header("Location: ../views/kasir.php");
     exit;
 }
 elseif ($action == 'clear') {
     unset($_SESSION['keranjang']);
+    if (isset($_GET['ajax'])) {
+        echo json_encode(['success' => true, 'cart' => []]);
+        exit;
+    }
     header("Location: ../views/kasir.php");
     exit;
 }
