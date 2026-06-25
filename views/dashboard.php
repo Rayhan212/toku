@@ -26,7 +26,11 @@ $total_barang = $stmt->fetch()['total'];
             <div class="card-body">
                 <h5 class="card-title">Total Barang</h5>
                 <p class="card-text display-4"><?= $total_barang ?></p>
-                <a href="barang.php" class="text-white text-decoration-none">Lihat Detail ➔</a>
+                
+                <?php if($_SESSION['role'] == 'owner'): ?>
+                    <a href="barang.php" class="text-white text-decoration-none">Lihat Detail ➔</a>
+                <?php endif; ?>
+                
             </div>
         </div>
     </div>

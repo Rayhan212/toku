@@ -2,6 +2,11 @@
 require_once 'components/header.php'; 
 require_once '../config/database.php';
 
+if ($_SESSION['role'] != 'owner') {
+    echo "<script>alert('Akses Ditolak! Kasir tidak boleh masuk ke halaman ini.'); window.location.href='dashboard.php';</script>";
+    exit;
+}
+
 $id_toko = $_SESSION['id_toko'];
 
 // Ambil daftar kategori milik toko ini untuk dropdown

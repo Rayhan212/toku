@@ -44,32 +44,52 @@ if ($action == 'register') {
 } 
 
 // ==========================================
-// LOGIKA LOGIN TOKO
+// LOGIKA LOGIN (OWNER & KASIR)
 // ==========================================
 elseif ($action == 'login') {
-    $email    = $_POST['email'];
+    $email_or_username = $_POST['email']; // Di form depan tulisannya masih "Email", tapi nanti bisa diisi username kasir
     $password = $_POST['password'];
 
     try {
-        // Cari toko berdasarkan email
-        $stmt = $pdo->prepare("SELECT * FROM toko WHERE email = ?");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        // 1. Cek apakah yang login adalah OWNER (Pemilik Toko)
+        $stmt_owner = $pdo->prepare("SELECT * FROM toko WHERE email = ?");
+        $stmt_owner->execute([$email_or_username]);
+        $owner = $stmt_owner->fetch();
 
-        // Jika user ketemu DAN password yang diinput cocok dengan hash di database
-        if ($user && password_verify($password, $user['password'])) {
+        if ($owner && password_verify($password, $owner['password'])) {
+            $_SESSION['id_toko']          = $owner['id_toko'];
+            $_SESSION['status_langganan'] = $owner['status_langganan'];
+            $_SESSION['nama_user']        = $owner['nama_toko'];
+            $_SESSION['role']             = 'owner'; // Tanda hak akses penuh
             
-            // SIMPAN SESSION (Sangat Penting untuk Multi-tenant SaaS)
-            $_SESSION['id_toko']          = $user['id_toko'];
-            $_SESSION['status_langganan'] = $user['status_langganan'];
-            $_SESSION['nama_toko']        = $user['nama_toko'];
-
-            // Arahkan ke dashboard
             header("Location: ../views/dashboard.php");
             exit;
-        } else {
-            echo "<script>alert('Login Gagal: Email atau Password salah!'); window.location.href='../index.php';</script>";
         }
+
+        // 2. Jika bukan Owner, cek apakah yang login adalah KASIR (Karyawan)
+        $stmt_kasir = $pdo->prepare("SELECT * FROM akun_kasir WHERE username = ?");
+        $stmt_kasir->execute([$email_or_username]);
+        $kasir = $stmt_kasir->fetch();
+
+        if ($kasir && password_verify($password, $kasir['password'])) {
+            // Kita butuh status langganan tokonya, jadi ambil dari tabel toko
+            $stmt_toko = $pdo->prepare("SELECT status_langganan FROM toko WHERE id_toko = ?");
+            $stmt_toko->execute([$kasir['id_toko']]);
+            $toko_induk = $stmt_toko->fetch();
+
+            // Simpan Session untuk Kasir
+            $_SESSION['id_toko']          = $kasir['id_toko']; // Tetap numpang ke ID Toko induk
+            $_SESSION['status_langganan'] = $toko_induk['status_langganan'];
+            $_SESSION['nama_user']        = $kasir['nama_kasir'];
+            $_SESSION['role']             = 'kasir'; // Tanda hak akses terbatas
+            
+            header("Location: ../views/kasir.php"); // Kasir langsung dilempar ke mesin kasir
+            exit;
+        }
+
+        // Jika salah dua-duanya
+        echo "<script>alert('Login Gagal: Akun tidak ditemukan atau password salah!'); window.location.href='../index.php';</script>";
+
     } catch (PDOException $e) {
         die("Error Login: " . $e->getMessage());
     }

@@ -33,18 +33,31 @@ $status_akun = $_SESSION['status_langganan'] == 1 ? 'Premium' : 'Free';
             <li class="nav-item">
                 <a href="dashboard.php" class="nav-link text-white">Dashboard</a>
             </li>
-            <li class="nav-item">
-                <a href="kategori.php" class="nav-link text-white">Kategori Barang</a>
-            </li>
-            <li class="nav-item">
-                <a href="barang.php" class="nav-link text-white">Master Barang</a>
-            </li>
+
+            <?php if($_SESSION['role'] == 'owner'): ?>
+                <li class="nav-item">
+                    <a href="kategori.php" class="nav-link text-white">Kategori Barang</a>
+                </li>
+                <li class="nav-item">
+                    <a href="barang.php" class="nav-link text-white">Master Barang</a>
+                </li>
+            <?php endif; ?>
+
             <li class="nav-item">
                 <a href="kasir.php" class="nav-link text-white text-uppercase fw-bold mt-3">🛒 Mode Kasir</a>
             </li>
-            <li class="nav-item">
-                <a href="laporan.php" class="nav-link text-white mt-3">Laporan Penjualan</a>
-            </li>
+
+            <?php if($_SESSION['role'] == 'owner'): ?>
+                <li class="nav-item">
+                    <a href="laporan.php" class="nav-link text-white mt-3">Laporan Penjualan</a>
+                </li>
+                
+                <?php if($_SESSION['status_langganan'] == 1): ?>
+                <li class="nav-item">
+                    <a href="manajemen_kasir.php" class="nav-link text-info mt-1">👥 Manajemen Kasir</a>
+                </li>
+                <?php endif; ?>
+            <?php endif; ?>
         </ul>
         <hr>
         <a href="../actions/logout_proses.php" class="btn btn-danger w-100">Logout</a>
